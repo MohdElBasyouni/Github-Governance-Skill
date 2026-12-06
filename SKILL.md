@@ -45,6 +45,20 @@ PR titles must follow Conventional Commits:
   checks and essential checks that need a hosted environment. Do not add a CI
   workflow by default. Avoid duplicate jobs, redundant triggers, and broad
   matrices when a single fast check can serve the same purpose.
+- Run full native builds, broad test matrices, and repeatable integration suites
+  locally by default. Keep automatic hosted checks only where a merge gate or
+  an essential hosted verification requires them. Use manual or release
+  triggers for optional hosted builds. Prefer the least expensive runner that
+  can perform each check and reserve hosted macOS for work that needs it.
+- When editing workflows, inventory active triggers and required check names
+  before proposing changes. Eliminate overlapping triggers for the same check
+  on the same revision, preserve meaningful target-branch verification, and
+  cancel superseded PR runs within the same workflow. Keep release runs separate
+  from PR cancellation groups.
+- When usage approaches the allowance, check GitHub metered usage by repository
+  and runner. With owner authorization, pause optional workflows and cancel
+  their queued or running jobs. Keep any merge or release pending while its
+  required CI is unavailable.
 - Before pushing, run the applicable heavy work locally on the revision being
   pushed: full test suites, integration tests, build matrices, and benchmarks
   as relevant. Record the commands and outcomes in the PR. If a local check is
