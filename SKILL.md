@@ -41,6 +41,14 @@ PR titles must follow Conventional Commits:
 
 ## Minimal CI, Local Validation
 
+Apply this policy to every repository, including newly created repositories,
+forks, and projects generated from templates or starter kits. Before the first
+push or PR, inspect inherited `.github/workflows/` files and default triggers.
+Keep full builds and test suites local by default. If the repository needs a
+GitHub check, add only the smallest meaningful check for that requirement.
+Apply the same defaults to templates so newly generated repositories inherit
+the policy before their first push.
+
 - Keep hosted CI to the smallest meaningful set of required merge or release
   checks and essential checks that need a hosted environment. Do not add a CI
   workflow by default. Avoid duplicate jobs, redundant triggers, and broad
