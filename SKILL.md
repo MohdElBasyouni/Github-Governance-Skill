@@ -54,14 +54,13 @@ the policy before their first push.
   workflow by default. Avoid duplicate jobs, redundant triggers, and broad
   matrices when a single fast check can serve the same purpose.
 - Run full native builds, broad test matrices, and repeatable integration suites
-  locally by default. Keep automatic hosted checks only where a merge gate or
-  an essential hosted verification requires them. Use manual or release
-  triggers for optional hosted builds. Prefer the least expensive runner that
+  locally by default. Limit automatic validation to pushes to `main`. Use manual
+  dispatch for optional hosted builds and releases. Prefer the least expensive runner that
   can perform each check and reserve hosted macOS for work that needs it.
 - When editing workflows, inventory active triggers and required check names
   before proposing changes. Eliminate overlapping triggers for the same check
   on the same revision, preserve meaningful target-branch verification, and
-  cancel superseded PR runs within the same workflow. Keep release runs separate
+  cancel superseded validation runs within the same workflow. Keep release runs separate
   from PR cancellation groups.
 - When usage approaches the allowance, check GitHub metered usage by repository
   and runner. With owner authorization, pause optional workflows and cancel
@@ -75,6 +74,31 @@ the policy before their first push.
 - Preserve existing required checks and branch protections. Local results do
   not satisfy required hosted checks. Reducing CI does not authorize removing
   or bypassing a required gate.
+
+## On-demand CI before merge
+
+- Apply this to existing workflows, forks and templates. Allow only explicit
+  `workflow_dispatch` runs and `push` restricted to `branches: [main]` for
+  automatic validation, including merges. Remove PR events, other branch pushes,
+  tag triggers and schedules. Preserve narrow deployment filters. Never dispatch
+  a release, deployment or publishing job as a substitute for validation.
+- Work locally during iteration. After review fixes, read the current PR head
+  repository, branch and SHA. For each applicable validation workflow request
+  a fresh run explicitly, for example `gh workflow run ci.yml --ref "$head_branch"`
+  in the same repository. Use the real workflow filename. Run only reviewed,
+  trusted code. For forks, missing default-branch dispatch support or ambiguous
+  refs, stop and report the gap. Never substitute a run on main for a PR run.
+- Match each new run by repository, workflow, `workflow_dispatch` event, branch,
+  head SHA and request time. Record run links. Inspect job conclusions and the
+  PR's required checks. A previous green run, an empty check list, a skipped
+  validation or a successful dispatch request alone cannot establish success.
+- Re-read the head immediately before merging. Any change invalidates CI and
+  review. Request fresh validation after the final corrections. Block the merge
+  on missing evidence, exhausted credits, unavailable CI or a budget rejection.
+  Do not alter protections or weaken the trusted baseline to get a green result.
+  Retain the independent Codex review gate and Mohamed's explicit merge consent.
+- After merge, verify the applicable push workflows for the exact resulting main
+  commit. Investigate unexpected missing runs and fix regressions through a PR.
 
 ## Before Push
 
@@ -94,7 +118,7 @@ When a PR exists or is created:
 
 - Check PR status and GitHub Actions/workflow checks.
 - Before reporting PR work done, run or check `gh pr checks`, `gh pr view --comments`, and `gh run list`.
-- After every push, confirm all required checks are green for the exact current PR head SHA before reporting completion or merging. After merge, verify CI on the target branch and fix any regression through the normal PR workflow.
+- After every push, invalidate stale evidence. Explicitly request and verify final-head CI under the on-demand rule before reporting completion or merging. After merge, verify CI on the target branch and fix any regression through the normal PR workflow.
 - If checks fail, read logs, fix issues, push correction commits, and re-check.
 - If checks are pending, failed, or unavailable, report the exact gap and keep the merge or release pending.
 
@@ -155,7 +179,7 @@ Only when Mohamed explicitly instructs a merge to `main` or `master`:
 1. Confirm the consent is explicit.
 2. Fetch remote.
 3. Sync local `main` or `master` with origin.
-4. Verify PR checks are green and the Codex GitHub Review Gate above is satisfied for the current final head.
+4. Verify the explicit CI request and green results for the exact head and the Codex GitHub Review Gate above is satisfied for the current final head.
 5. Merge using the repo's standard method.
 6. Pull the latest target branch after merge and verify its CI as described above.
 7. Complete the [merged PR branch cleanup](#merged-pr-branch-cleanup).

@@ -1,5 +1,10 @@
 # Laptop Migration Inventory: GitHub Governance Skill
 
+Request validation explicitly on the reviewed PR head before merging. Only
+pushes to `main` (including merges) run CI automatically. Verify the exact SHA
+both times. See [On-demand CI before merge](SKILL.md#on-demand-ci-before-merge).
+
+
 ## What It Is
 
 Reusable global AI skill that enforces Mohamed's safe GitHub workflow across Codex, OpenCode, Claude-compatible skill loaders, and future AI agents.
