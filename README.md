@@ -1,5 +1,10 @@
 # GitHub Governance Skill
 
+Request validation explicitly on the reviewed PR head before merging. Only
+pushes to `main` (including merges) run CI automatically. Verify the exact SHA
+both times. See [On-demand CI before merge](SKILL.md#on-demand-ci-before-merge).
+
+
 `github-governance-skill` is a reusable global AI skill for enforcing Mohamed's safe GitHub workflow across Codex, OpenCode, Claude-compatible skill loaders, and future AI coding agents.
 
 It is intentionally strict about branches, PR checks, review comments, and merge consent. The skill helps agents do useful work without accidentally pushing to protected branches, skipping checks, ignoring review feedback, or merging before Mohamed explicitly approves.

@@ -1,5 +1,10 @@
 # Governance Rules
 
+Request validation explicitly on the reviewed PR head before merging. Only
+pushes to `main` (including merges) run CI automatically. Verify the exact SHA
+both times. See [On-demand CI before merge](../SKILL.md#on-demand-ci-before-merge).
+
+
 ## Branch Safety
 
 - Never push directly to `main` or `master`.
@@ -65,7 +70,7 @@ for how to handle blocked local validation and existing required checks.
 
 ## Pull Request Completion Rules
 
-After every push, verify that required checks pass for the exact PR head. If checks fail, read logs, fix the issue, push correction commits, and re-check. After merge, verify CI on the target branch. Report pending, failed, or unavailable checks explicitly.
+Every push invalidates earlier results. Request fresh CI on the final PR head and verify it before merge. If checks fail, read logs, fix the issue, push correction commits, and re-check. After merge, verify CI on the target branch. Report pending, failed, or unavailable checks explicitly.
 
 Before reporting PR work done, run or check:
 
