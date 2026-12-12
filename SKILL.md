@@ -7,6 +7,8 @@ description: Enforce Mohamed's safe GitHub workflow for Codex, OpenCode, Claude-
 
 ## Non-Negotiable Rules
 
+- Never create, enable or change a schedule for GitHub Actions or CI without Mohamed's explicit prior approval for that workflow and cadence. This includes `on.schedule`, cron triggers, templates and external timers that dispatch CI. Approval for a single run does not authorize recurrence.
+- Never open a draft PR or convert a PR to draft without Mohamed's explicit prior approval for that PR. This applies to the GitHub UI, CLI, API and automation. Open PRs ready for review by default. If the work is unfinished, keep it on the branch until ready or ask for draft approval.
 - Never push directly to `main` or `master`.
 - Never merge to `main` or `master` without Mohamed's explicit consent.
 - Create or switch to a working branch before code changes.
@@ -77,10 +79,10 @@ the policy before their first push.
 
 ## On-demand CI before merge
 
-- Apply this to existing workflows, forks and templates. Allow only explicit
+- Apply this to existing workflows, forks and templates. By default allow only explicit
   `workflow_dispatch` runs and `push` restricted to `branches: [main]` for
   automatic validation, including merges. Remove PR events, other branch pushes,
-  tag triggers and schedules. Preserve narrow deployment filters. Never dispatch
+  tag triggers and unapproved schedules. Preserve narrow deployment filters. Never dispatch
   a release, deployment or publishing job as a substitute for validation.
 - Work locally during iteration. After review fixes, read the current PR head
   repository, branch and SHA. For each applicable validation workflow request

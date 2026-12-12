@@ -1,6 +1,6 @@
 # GitHub Governance Skill
 
-Request validation explicitly on the reviewed PR head before merging. Only
+Request validation explicitly on the reviewed PR head before merging. By default only
 pushes to `main` (including merges) run CI automatically. Verify the exact SHA
 both times. See [On-demand CI before merge](SKILL.md#on-demand-ci-before-merge).
 
@@ -11,6 +11,8 @@ It is intentionally strict about branches, PR checks, review comments, and merge
 
 ## What It Enforces
 
+- Never create, enable or change a schedule for GitHub Actions or CI without Mohamed's explicit prior approval for that workflow and cadence. This includes `on.schedule`, cron triggers, templates and external timers that dispatch CI. Approval for a single run does not authorize recurrence.
+- Never open a draft PR or convert a PR to draft without Mohamed's explicit prior approval for that PR. This applies to the GitHub UI, CLI, API and automation. Open PRs ready for review by default. If the work is unfinished, keep it on the branch until ready or ask for draft approval.
 - No direct pushes to `main` or `master`.
 - No merges to `main` or `master` without explicit Mohamed consent.
 - Work starts on a compliant branch such as `feature/<short-description>` or `fix/<short-description>`.
