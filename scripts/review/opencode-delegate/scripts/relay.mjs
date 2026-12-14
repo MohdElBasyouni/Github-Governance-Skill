@@ -10,13 +10,14 @@ if (args.length === 1 && args[0] === '--help') {
   process.exit(0);
 }
 const { MAIN_MODEL: main, DEBATE_MODEL: debate } = process.env;
-const key = id => id.split('/').pop().replace(/(:free|-free)$/, '');
+const baseModel = id => id.split('/').pop().replace(/(:free|-free)$/, '');
 if (![main, debate].every(id => id && /^[\w.-]+\/[\w.:-]+(?:\/[\w.:-]+)*$/.test(id))
-    || key(main) === key(debate)) {
+    || baseModel(main) === baseModel(debate)) {
   throw new Error('Select two distinct explicit provider/model IDs for this round');
 }
+// debate-review creates one output directory named after each review stage.
 const index = args.indexOf('--out-dir');
-const role = index >= 0 && basename(args[index + 1]);
+const role = index >= 0 && basename(args[index + 1] ?? '');
 if (!['main', 'debate', 'final'].includes(role) || !args.includes('--read-only')
     || args.some(arg => ['--model', '--lane', '--agent', '--auto'].includes(arg))) {
   throw new Error('Expected a read-only debate-review dispatch without model overrides');

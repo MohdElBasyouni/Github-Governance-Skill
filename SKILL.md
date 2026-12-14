@@ -131,11 +131,15 @@ the policy before their first push.
    models, breaking ties by request allowance then lower token cost. Never use
    paid overage. If two eligible models cannot be verified, keep the gate pending.
 3. Load `debate-review` and `babysit-pr`. From the checkout, supply this round’s
-   explicit provider/model IDs in the shell variables below. Use a fresh output
-   directory for each attempt. The adapter checks live availability before
-   each read-only dispatch. The main reviewer handles any rebuttal.
+   IDs from step 2 as `main_model` and `debate_model`. Set `pr_url` to the open
+   PR URL, `number` to its number and `owner_repo` to its base owner/repo.
+   Use a fresh output
+   directory for each attempt. The adapter checks live listing before each
+   read-only dispatch. Listing alone cannot establish quota or price. The agent
+   verifies eligibility before dispatch and checks for quota errors after each run. The main reviewer handles any rebuttal.
 
    ```bash
+   : "${main_model:?select main model}" "${debate_model:?select debate model}" "${pr_url:?set PR URL}"
    skills="$HOME/.agents/skills"
    mkdir -p "$HOME/.cache" || exit 1
    round="$(mktemp -d "$HOME/.cache/debate-round.XXXXXXXX")" || exit 1
@@ -147,7 +151,8 @@ the policy before their first push.
 
 4. The coding agent owns the wait. Stay with the process until it exits.
    On failure inspect the cause, reselect as above and retry when possible.
-   Verify both completed relay results, model IDs, run SHA, posted review URL,
+   Verify completed main and debate results plus any final rebuttal result.
+   Reject quota errors or read-only violations. Verify model IDs, run SHA, posted review URL,
    summary and inline threads. Exit 3 requires equivalent existing evidence.
    Harvest with `bash "$skills/babysit-pr/scripts/threads.sh" "$number" "$owner_repo" --github`.
    Verify findings, address actionable issues, reply and resolve under
@@ -227,7 +232,7 @@ Only when Mohamed explicitly instructs a merge to `main` or `master`:
 1. Confirm the consent is explicit.
 2. Fetch remote.
 3. Sync local `main` or `master` with origin.
-4. Verify every PR commit’s OpenCode debate evidence, the explicit CI request and green results for the exact head and the Codex GitHub Review Gate above is satisfied for the current final head.
+4. Verify debate evidence for every commit pushed while the PR was open and the opening head. Confirm manually requested CI passed and Codex completed review on the exact final head.
 5. Merge using the repo's standard method.
 6. Pull the latest target branch after merge and verify its CI as described above.
 7. Complete the [merged PR branch cleanup](#merged-pr-branch-cleanup).
