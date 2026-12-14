@@ -8,7 +8,8 @@ both times. See [On-demand CI before merge](../SKILL.md#on-demand-ci-before-merg
 ## Schedules and draft PRs
 
 - Never create, enable or change a schedule for GitHub Actions or CI without Mohamed's explicit prior approval for that workflow and cadence. This includes `on.schedule`, cron triggers, templates and external timers that dispatch CI. Approval for a single run does not authorize recurrence.
-- Never open a draft PR or convert a PR to draft without Mohamed's explicit prior approval for that PR. This applies to the GitHub UI, CLI, API and automation. Open PRs ready for review by default. If the work is unfinished, keep it on the branch until ready or ask for draft approval.
+- Never open a draft PR or convert an existing PR to draft. This ban applies without exception to the GitHub UI, CLI, API and automation. Keep unfinished work on its branch. Open PRs only when ready for review.
+- [Run debate-review](../SKILL.md#opencode-debate-on-every-pr-commit) when opening a PR and for every new commit. Select two distinct OpenCode models from live availability under the free-first rule. The coding agent must babysit the PR until the exact commit’s debate finishes and findings are handled.
 
 ## Branch Safety
 
