@@ -112,7 +112,7 @@ use, guard remote deletion, prune, and report what remains.
 Stop and ask before:
 
 - pushing to `main` or `master`
-- merging without verified standing consent
+- merging without either verified standing consent or explicit per-PR approval
 - force-pushing
 - deleting remote branches outside the approved PR cleanup above
 - deleting untracked files
