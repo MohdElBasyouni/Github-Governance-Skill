@@ -14,7 +14,7 @@ both times. See [On-demand CI before merge](../SKILL.md#on-demand-ci-before-merg
 ## Branch Safety
 
 - Never push directly to `main` or `master`.
-- Never merge to `main` or `master` without explicit Mohamed consent.
+- Follow [merge authorization](../SKILL.md#merge-authorization). Ask Mohamed for every PR until GitHub CI recovers. Only routine changes with verified green checks and reviews qualify for standing consent afterward.
 - Always create a working branch before changes.
 - Use lowercase kebab-case branch descriptions.
 
@@ -100,9 +100,9 @@ Recommend GitHub repository protection rules that:
 
 ## Merge And Cleanup
 
-Merge only after explicit Mohamed consent. Sync the target branch, verify green checks, merge by repo convention, and pull latest target branch.
+Apply [merge authorization](../SKILL.md#merge-authorization) to the final diff. Sync the target branch, verify green checks, merge by repo convention, and pull latest target branch.
 
-An approved merge authorizes deleting the PR's local and remote source
+A merge under either form of authorization permits deleting the PR's local and remote source
 branches. Follow the [cleanup procedure](../SKILL.md#merged-pr-branch-cleanup)
 to verify the merged head, preserve branches that are protected or still in
 use, guard remote deletion, prune, and report what remains.
@@ -112,7 +112,7 @@ use, guard remote deletion, prune, and report what remains.
 Stop and ask before:
 
 - pushing to `main` or `master`
-- merging to `main` or `master`
+- merging without verified standing consent
 - force-pushing
 - deleting remote branches outside the approved PR cleanup above
 - deleting untracked files

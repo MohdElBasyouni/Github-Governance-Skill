@@ -14,9 +14,14 @@ npx -y skills list -g
 
 The canonical skills live under `~/.agents/skills/`. Start a new agent session
 if its skill list is cached. Use `$github-governance-skill` when working on a
-repository, preparing a PR or performing an explicitly approved merge.
+repository, preparing a PR or performing an authorized merge.
 
 ## Verify the workflow
+
+Check [merge authorization](../SKILL.md#merge-authorization). During a CI
+outage, even a documentation PR requires explicit approval. After recovery,
+a routine docs PR with every gate passed qualifies for standing consent.
+A governance change, including an edit to this rule, always requires approval.
 
 Read the applicable repository instructions and `SKILL.md`. Run applicable
 heavy checks locally before pushing and record the results in the PR. A merge
