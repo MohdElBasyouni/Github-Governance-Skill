@@ -124,6 +124,8 @@ the policy before their first push.
    open-weight models using live free availability under GLOBAL-CMD-0003.
    Check actual free access, not just a name or listing. Exclude aliases of
    the same model, automatic routers and proprietary or metered fallbacks.
+   GLOBAL-CMD-0003 also excludes GPT models, including open-weight GPT-OSS,
+   without an explicit owner override. The adapter rejects GPT IDs by design.
    Never pin names. On a quota limit or unavailable model, report which
    occurred, refresh the list and prefer remaining eligible free options.
    If necessary check [Go limits](https://opencode.ai/console/go) and account
@@ -211,16 +213,20 @@ an unreviewed commit as reviewed. No automatic timeout authorizes a merge.
 
 ## Review Comments
 
-For CodeRabbit, human reviewers, GitHub bots, and other review tools:
+**Address every finding before reporting completion or merging.** This includes
+non-blocking suggestions and nits from all human and automated reviewers.
+Check review summaries, PR comments and inline threads, including earlier rounds.
 
-- Read all comments.
-- Classify each as actionable or non-actionable.
-- Address every actionable comment.
-- Reply inline where possible.
-- If inline reply is not possible, record why and summarize the resolution in the PR or final report.
-- Do not ignore unresolved review comments.
-- Re-run checks after changes.
-- Summarize what was addressed.
+- Verify each finding against the code and requirements. Fix every confirmed
+  issue, rerun relevant checks and cite the pushed commit and test results.
+- If a change is unwarranted, explain why with evidence. If a decision or
+  permission is needed, keep the finding open and report the blocker.
+- Reply in the original thread or in the PR for summary findings. If posting
+  is blocked, record the proposed response and reason in the handoff.
+- Resolve threads only after answering and verifying the outcome. Never silently
+  dismiss or defer findings. Recheck for late comments before merge.
+- Summarize each outcome. Any unanswered or outstanding finding blocks
+  completion and merge.
 
 ## Branch Protection Recommendations
 

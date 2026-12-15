@@ -86,7 +86,7 @@ Before reporting PR work done, run or check:
 
 ## Review Comments
 
-Read all comments from CodeRabbit, human reviewers, GitHub bots, and other tools. Classify comments as actionable or non-actionable. Fix every actionable comment, reply inline where possible, record why when inline reply is not possible, re-run checks, and summarize the outcome.
+[Address every finding](../SKILL.md#review-comments), including non-blocking feedback. Verify fixes or explain decisions with evidence. Unanswered or outstanding findings block completion and merge.
 
 ## Branch Protection Recommendations
 
