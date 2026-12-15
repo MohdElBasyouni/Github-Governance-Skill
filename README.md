@@ -7,7 +7,7 @@ both times. See [On-demand CI before merge](SKILL.md#on-demand-ci-before-merge).
 
 `github-governance-skill` is a reusable global AI skill for enforcing Mohamed's safe GitHub workflow across Codex, OpenCode, Claude-compatible skill loaders, and future AI coding agents.
 
-It is intentionally strict about branches, PR checks, review comments, and merge consent. The skill helps agents do useful work without accidentally pushing to protected branches, skipping checks, ignoring review feedback, or merging before Mohamed explicitly approves.
+It is intentionally strict about branches, PR checks, review comments, and merge consent. The skill helps agents do useful work without accidentally pushing to protected branches, skipping checks, ignoring review feedback, or merging without authorization.
 
 ## What It Enforces
 
@@ -15,7 +15,7 @@ It is intentionally strict about branches, PR checks, review comments, and merge
 - Never open a draft PR or convert an existing PR to draft. This ban applies without exception to the GitHub UI, CLI, API and automation. Keep unfinished work on its branch. Open PRs only when ready for review.
 - [Run debate-review](SKILL.md#opencode-debate-on-every-pr-commit) when opening a PR and for every new commit. Select two distinct OpenCode models from live availability under the free-first rule. The coding agent must babysit the PR until the exact commit’s debate finishes and findings are handled. Continue repairs and re-reviews without a fixed round limit.
 - No direct pushes to `main` or `master`.
-- No merges to `main` or `master` without explicit Mohamed consent.
+- Follow [merge authorization](SKILL.md#merge-authorization). Ask Mohamed for every PR until GitHub CI recovers. Only routine changes with verified green checks and reviews qualify for standing consent afterward.
 - Work starts on a compliant branch such as `feature/<short-description>` or `fix/<short-description>`.
 - PR titles follow Conventional Commits, such as `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...`, `refactor: ...`, `test: ...`, and `ci: ...`.
 - Hosted CI stays minimal. Run heavy validation locally before pushing and record the commands and results in the PR. Existing required checks still have to pass on the final PR head.
@@ -37,7 +37,7 @@ Recommended GitHub repository settings:
 
 ## Post-Merge Cleanup
 
-An approved merge authorizes deleting that PR's local and remote source
+A merge under either form of authorization permits deleting that PR's local and remote source
 branches after verifying the merge and the current refs. Agents preserve
 default, target, protected, shared, and changed branches, then prune and
 report the final branch state. All other remote branch deletions require

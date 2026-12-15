@@ -10,7 +10,7 @@ description: Enforce Mohamed's safe GitHub workflow for Codex, OpenCode, Claude-
 - Never create, enable or change a schedule for GitHub Actions or CI without Mohamed's explicit prior approval for that workflow and cadence. This includes `on.schedule`, cron triggers, templates and external timers that dispatch CI. Approval for a single run does not authorize recurrence.
 - Never open a draft PR or convert an existing PR to draft. This ban applies without exception to the GitHub UI, CLI, API and automation. Keep unfinished work on its branch. Open PRs only when ready for review.
 - Never push directly to `main` or `master`.
-- Never merge to `main` or `master` without Mohamed's explicit consent.
+- Apply [merge authorization](#merge-authorization) before every merge. Require Mohamed’s explicit approval until GitHub Actions CI recovers.
 - Create or switch to a working branch before code changes.
 - Stop and ask before force-pushing, rewriting history, deleting remote branches outside the approved PR cleanup below, deleting untracked files, changing repo protections/settings, adding secrets, changing CI/CD credentials, touching production deployment config, or making destructive filesystem changes.
 - Prefer small, reviewable pull requests.
@@ -98,7 +98,7 @@ the policy before their first push.
   review. Request fresh validation after the final corrections. Block the merge
   on missing evidence, exhausted credits, unavailable CI or a budget rejection.
   Do not alter protections or weaken the trusted baseline to get a green result.
-  Retain the independent Codex review gate and Mohamed's explicit merge consent.
+  Retain the independent Codex review gate and the [merge authorization](#merge-authorization) rule.
 - After merge, verify the applicable push workflows for the exact resulting main
   commit. Investigate unexpected missing runs and fix regressions through a PR.
 
@@ -124,7 +124,7 @@ review on an unchanged head. If a finding recurs, investigate the cause
 before retrying. Pause only on a user stop or a genuine blocker such as
 missing permission, unavailable reviewers or exhausted eligible credits.
 Report the last verified SHA, remaining findings and blocker. Never bypass
-the review, CI or explicit merge consent requirements to end the loop.
+the review, CI or merge authorization requirements to end the loop.
 Keep this override here so upstream skills can be updated independently.
 
 1. Start a round when opening a PR or taking over an open PR with missing evidence.
@@ -247,17 +247,47 @@ Recommend repository protection rules that:
 - Require the minimal set of meaningful hosted status checks to pass before merging.
 - Block direct pushes to `main`.
 - Enable automatic deletion of merged PR branches where safe and consistent with repo policy.
-- Perform [merged PR branch cleanup](#merged-pr-branch-cleanup) after every approved merge, including when GitHub's automatic branch deletion is disabled.
+- Perform [merged PR branch cleanup](#merged-pr-branch-cleanup) after every authorized merge, including when GitHub's automatic branch deletion is disabled.
+
+## Merge authorization
+
+**Until GitHub Actions CI is back, ask Mohamed before merging each PR.**
+This applies everywhere, even during a CI waiver. There is no calendar cutoff.
+
+Use the following decision for every PR, including those managed by
+`babysit-pr`. This rule overrides its blanket instruction to ask before merging.
+
+1. **Check scope.** Inspect the entire diff and its effects, including deployment
+   triggers. Always ask Mohamed for explicit approval for security, authentication,
+   payments, database migrations, destructive changes, releases, production
+   deployments, governance rules or repository protections. A sensitive change
+   anywhere in a PR takes precedence over its title or labels. Ask if scope is
+   unclear or outside the routine categories below.
+2. **Verify CI recovery.** Require fresh successful `workflow_dispatch` validation
+   in the target repository on the exact reviewed PR head after the outage.
+   Verify all applicable workflows, jobs and required checks as described above.
+   No workflow, a skipped run, a waiver, an ongoing outage or uncertain evidence
+   means explicit approval is still required. Reapply this rule on any new outage.
+3. **Apply standing consent.** Only after recovery, Mohamed authorizes the agent
+   to merge routine documentation, tests, fixes, features, refactors and
+   dependency updates without asking again, provided every gate passes.
+   Stricter project rules and explicit holds always apply. Record the scope,
+   CI links, final SHA and authorization basis.
+
+Neither form of consent waives checks. Require local validation, Agency standards
+and spec review, debate coverage, completed exact-head Codex review, all other
+mandatory reviews and applicable CI, and no outstanding findings. Missing gates
+block merging. A separately authorized exception applies only to its stated
+scope and requires explicit merge approval. Preserve protections. Do not enable
+GitHub auto-merge, add an approver or change repository settings.
 
 ## Merge Workflow
 
-Only when Mohamed explicitly instructs a merge to `main` or `master`:
-
-1. Confirm the consent is explicit.
+1. Apply [merge authorization](#merge-authorization) and record the decision.
 2. Fetch remote.
 3. Sync local `main` or `master` with origin.
-4. Verify debate evidence for every commit pushed while the PR was open and the opening head. Confirm manually requested CI passed and Codex completed review on the exact final head.
-5. Merge using the repo's standard method.
+4. Verify debate evidence for every commit pushed while the PR was open and the opening head. Verify applicable manual CI and Codex review on the exact final head. Document any explicit exception separately.
+5. Recheck scope, authorization, reviews, findings, CI and the live head immediately before merging. Restart verification if anything changed. Use the repo's standard method with an expected-head guard when available.
 6. Pull the latest target branch after merge and verify its CI as described above.
 7. Complete the [merged PR branch cleanup](#merged-pr-branch-cleanup).
 8. Check the merged repository's local `Runbook/Runbook.md` using the Local Runbook Check below.
@@ -266,7 +296,7 @@ Only when Mohamed explicitly instructs a merge to `main` or `master`:
 
 ## Merged PR Branch Cleanup
 
-An explicitly approved merge also authorizes deleting that PR's source branch
+A merge under either form of authorization also authorizes deleting that PR's source branch
 locally and remotely when the following checks pass.
 
 1. Confirm GitHub marks the PR as merged and that its recorded merge commit is
@@ -301,7 +331,7 @@ locally and remotely when the following checks pass.
 
 ## Local Runbook Check
 
-For every approved PR merge, inspect the **local checkout of that repository**
+For every authorized PR merge, inspect the **local checkout of that repository**
 after it is synced to the merged target revision. The root must contain a
 `Runbook/` folder with `Runbook.md` inside. This is a local documentation check,
 not a request to launch the app or query production services.
