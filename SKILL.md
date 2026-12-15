@@ -116,6 +116,17 @@ the policy before their first push.
 
 ## OpenCode debate on every PR commit
 
+**No fixed repair limit.** For every PR governed by this skill, this rule
+overrides the two-repair and two-re-review limits in `babysit-pr`. Keep
+fixing, checking and reviewing each new commit until every finding is
+addressed and the current head is verified. Do not repeat a successful
+review on an unchanged head. If a finding recurs, investigate the cause
+before retrying. Pause only on a user stop or a genuine blocker such as
+missing permission, unavailable reviewers or exhausted eligible credits.
+Report the last verified SHA, remaining findings and blocker. Never bypass
+the review, CI or explicit merge consent requirements to end the loop.
+Keep this override here so upstream skills can be updated independently.
+
 1. Start a round when opening a PR or taking over an open PR with missing evidence.
    Push one commit at a time while the PR is open. Run a round for every new
    commit, including docs, tests and repairs. Record the repository, PR and full
@@ -169,7 +180,7 @@ the policy before their first push.
 5. Recheck the live head after each round and immediately before merge. If it
    moves, retain prior evidence only for the SHA it covers and review the new
    head. Identify any skipped intermediate SHAs. Never count a cumulative diff
-   as separate reviews. Report gaps, failed rounds or exhausted repair budget
+   as separate reviews. Report coverage gaps or failed rounds that cannot be recovered
    as pending and block completion and merge. Record each SHA, model pair,
    review link and disposition. Keep CI, Codex review and owner consent separate.
    Run locally without adding a PR workflow, schedule or background service.
