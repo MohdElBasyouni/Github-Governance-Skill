@@ -8,7 +8,7 @@ description: Enforce Mohamed's safe GitHub workflow for Codex, OpenCode, Claude-
 ## Non-Negotiable Rules
 
 - Never create, enable or change a schedule for GitHub Actions or CI without Mohamed's explicit prior approval for that workflow and cadence. This includes `on.schedule`, cron triggers, templates and external timers that dispatch CI. Approval for a single run does not authorize recurrence.
-- Never open a draft PR or convert a PR to draft without Mohamed's explicit prior approval for that PR. This applies to the GitHub UI, CLI, API and automation. Open PRs ready for review by default. If the work is unfinished, keep it on the branch until ready or ask for draft approval.
+- Never open a draft PR or convert an existing PR to draft. This ban applies without exception to the GitHub UI, CLI, API and automation. Keep unfinished work on its branch. Open PRs only when ready for review.
 - Never push directly to `main` or `master`.
 - Never merge to `main` or `master` without Mohamed's explicit consent.
 - Create or switch to a working branch before code changes.
@@ -114,6 +114,77 @@ the policy before their first push.
 8. Use Plannotator for planning or annotation when useful, never as a replacement for code review.
 9. Run any other configured review skill/tool named in repo instructions.
 
+## OpenCode debate on every PR commit
+
+**No fixed repair limit.** For every PR governed by this skill, this rule
+overrides the two-repair and two-re-review limits in `babysit-pr`. Keep
+fixing, checking and reviewing each new commit until every finding is
+addressed and the current head is verified. Do not repeat a successful
+review on an unchanged head. If a finding recurs, investigate the cause
+before retrying. Pause only on a user stop or a genuine blocker such as
+missing permission, unavailable reviewers or exhausted eligible credits.
+Report the last verified SHA, remaining findings and blocker. Never bypass
+the review, CI or explicit merge consent requirements to end the loop.
+Keep this override here so upstream skills can be updated independently.
+
+1. Start a round when opening a PR or taking over an open PR with missing evidence.
+   Push one commit at a time while the PR is open. Run a round for every new
+   commit, including docs, tests and repairs. Record the repository, PR and full
+   head SHA. Do not push another commit until the debate finishes.
+2. Run `opencode models` first. Select and announce two distinct eligible
+   open-weight models using live free availability under GLOBAL-CMD-0003.
+   Check actual free access, not just a name or listing. Exclude aliases of
+   the same model, automatic routers and proprietary or metered fallbacks.
+   GLOBAL-CMD-0003 also excludes GPT models, including open-weight GPT-OSS,
+   without an explicit owner override. The adapter rejects GPT IDs by design.
+   Never pin names. On a quota limit or unavailable model, report which
+   occurred, refresh the list and prefer remaining eligible free options.
+   If necessary check [Go limits](https://opencode.ai/console/go) and account
+   coverage. Choose the largest included allowance among suitable open-weight
+   models, breaking ties by request allowance then lower token cost. Never use
+   paid overage. If two eligible models cannot be verified, keep the gate pending.
+3. Load `debate-review` and `babysit-pr`. From the checkout, supply this round’s
+   IDs from step 2 as `main_model` and `debate_model`. Set `pr_url` to the open
+   PR URL, `number` to its number and `owner_repo` to its base owner/repo.
+   Set `go_included_models` to an empty string for a free round. Only for
+   verified Go fallback, supply the exact included `opencode-go/` IDs as a
+   comma-separated list for this attempt. Never save them as defaults.
+   The adapter accepts explicit OpenCode free IDs ending in `-free`, OpenRouter
+   vendor/model IDs ending in `:free`, and confirmed Go selections. These
+   formats do not prove eligibility. Never launch nested reviews or call live
+   providers to test the adapter. Use mock executables.
+   Use a fresh output directory for each attempt. The adapter checks live listing before each
+   read-only dispatch. Listing alone cannot establish quota or price. The agent
+   verifies eligibility before dispatch and checks for quota errors after each run. The main reviewer handles any rebuttal.
+
+   ```bash
+   : "${main_model:?select main model}" "${debate_model:?select debate model}" "${pr_url:?set PR URL}"
+   skills="$HOME/.agents/skills"
+   mkdir -p "$HOME/.cache" || exit 1
+   round="$(mktemp -d "$HOME/.cache/debate-round.XXXXXXXX")" || exit 1
+   GO_INCLUDED_MODELS="${go_included_models:-}" \
+   MAIN_MODEL="$main_model" DEBATE_MODEL="$debate_model" \
+     DELEGATE_SKILLS_DIR="$skills/github-governance-skill/scripts/review" \
+     node "$skills/debate-review/scripts/review-pr.mjs" "$pr_url" \
+       --main opencode --debate opencode --out-dir "$round"
+   ```
+
+4. The coding agent owns the wait. Stay with the process until it exits.
+   On failure inspect the cause, reselect as above and retry when possible.
+   Verify completed main and debate results plus any final rebuttal result.
+   Reject quota errors or read-only violations. Verify model IDs, run SHA, posted review URL,
+   summary and inline threads. Exit 3 requires equivalent existing evidence.
+   Harvest with `bash "$skills/babysit-pr/scripts/threads.sh" "$number" "$owner_repo" --github`.
+   Verify findings, address actionable issues, reply and resolve under
+   `babysit-pr`. Start a fresh debate on every repair commit.
+5. Recheck the live head after each round and immediately before merge. If it
+   moves, retain prior evidence only for the SHA it covers and review the new
+   head. Identify any skipped intermediate SHAs. Never count a cumulative diff
+   as separate reviews. Report coverage gaps or failed rounds that cannot be recovered
+   as pending and block completion and merge. Record each SHA, model pair,
+   review link and disposition. Keep CI, Codex review and owner consent separate.
+   Run locally without adding a PR workflow, schedule or background service.
+
 ## Pull Requests And Checks
 
 When a PR exists or is created:
@@ -153,16 +224,20 @@ an unreviewed commit as reviewed. No automatic timeout authorizes a merge.
 
 ## Review Comments
 
-For CodeRabbit, human reviewers, GitHub bots, and other review tools:
+**Address every finding before reporting completion or merging.** This includes
+non-blocking suggestions and nits from all human and automated reviewers.
+Check review summaries, PR comments and inline threads, including earlier rounds.
 
-- Read all comments.
-- Classify each as actionable or non-actionable.
-- Address every actionable comment.
-- Reply inline where possible.
-- If inline reply is not possible, record why and summarize the resolution in the PR or final report.
-- Do not ignore unresolved review comments.
-- Re-run checks after changes.
-- Summarize what was addressed.
+- Verify each finding against the code and requirements. Fix every confirmed
+  issue, rerun relevant checks and cite the pushed commit and test results.
+- If a change is unwarranted, explain why with evidence. If a decision or
+  permission is needed, keep the finding open and report the blocker.
+- Reply in the original thread or in the PR for summary findings. If posting
+  is blocked, record the proposed response and reason in the handoff.
+- Resolve threads only after answering and verifying the outcome. Never silently
+  dismiss or defer findings. Recheck for late comments before merge.
+- Summarize each outcome. Any unanswered or outstanding finding blocks
+  completion and merge.
 
 ## Branch Protection Recommendations
 
@@ -181,7 +256,7 @@ Only when Mohamed explicitly instructs a merge to `main` or `master`:
 1. Confirm the consent is explicit.
 2. Fetch remote.
 3. Sync local `main` or `master` with origin.
-4. Verify the explicit CI request and green results for the exact head and the Codex GitHub Review Gate above is satisfied for the current final head.
+4. Verify debate evidence for every commit pushed while the PR was open and the opening head. Confirm manually requested CI passed and Codex completed review on the exact final head.
 5. Merge using the repo's standard method.
 6. Pull the latest target branch after merge and verify its CI as described above.
 7. Complete the [merged PR branch cleanup](#merged-pr-branch-cleanup).

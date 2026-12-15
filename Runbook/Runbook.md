@@ -28,3 +28,21 @@ No background process, Git hook or CI job is installed by these skills. There
 is no server to start or stop. Edit the source repository on a branch, review
 and merge it, then refresh the source-aware installation rather than editing
 only the installed copy.
+
+## Verify per-commit debate support
+
+Use Node.js 18+, Git, authenticated GitHub CLI, Bash, jq and OpenCode.
+Confirm that the global skills directory includes the review runner,
+thread harvester and OpenCode delegate before taking over a PR.
+
+```bash
+skills="$HOME/.agents/skills"
+node "$skills/debate-review/scripts/review-pr.mjs" --help
+bash -n "$skills/babysit-pr/scripts/threads.sh"
+node "$skills/opencode-delegate/scripts/relay.mjs" --help
+node "$skills/github-governance-skill/scripts/review/opencode-delegate/scripts/relay.mjs" --help
+opencode models
+```
+
+Follow [the per-commit procedure](../SKILL.md#opencode-debate-on-every-pr-commit)
+for live selection and review. These checks do not post a review.
