@@ -133,8 +133,14 @@ the policy before their first push.
 3. Load `debate-review` and `babysit-pr`. From the checkout, supply this round’s
    IDs from step 2 as `main_model` and `debate_model`. Set `pr_url` to the open
    PR URL, `number` to its number and `owner_repo` to its base owner/repo.
-   Use a fresh output
-   directory for each attempt. The adapter checks live listing before each
+   Set `go_included_models` to an empty string for a free round. Only for
+   verified Go fallback, supply the exact included `opencode-go/` IDs as a
+   comma-separated list for this attempt. Never save them as defaults.
+   The adapter accepts explicit OpenCode free IDs ending in `-free`, OpenRouter
+   vendor/model IDs ending in `:free`, and confirmed Go selections. These
+   formats do not prove eligibility. Never launch nested reviews or call live
+   providers to test the adapter. Use mock executables.
+   Use a fresh output directory for each attempt. The adapter checks live listing before each
    read-only dispatch. Listing alone cannot establish quota or price. The agent
    verifies eligibility before dispatch and checks for quota errors after each run. The main reviewer handles any rebuttal.
 
@@ -143,6 +149,7 @@ the policy before their first push.
    skills="$HOME/.agents/skills"
    mkdir -p "$HOME/.cache" || exit 1
    round="$(mktemp -d "$HOME/.cache/debate-round.XXXXXXXX")" || exit 1
+   GO_INCLUDED_MODELS="${go_included_models:-}" \
    MAIN_MODEL="$main_model" DEBATE_MODEL="$debate_model" \
      DELEGATE_SKILLS_DIR="$skills/github-governance-skill/scripts/review" \
      node "$skills/debate-review/scripts/review-pr.mjs" "$pr_url" \
