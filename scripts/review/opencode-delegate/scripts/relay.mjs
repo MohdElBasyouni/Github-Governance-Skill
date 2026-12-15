@@ -32,9 +32,15 @@ if (!['main', 'debate', 'final'].includes(role) || !args.includes('--read-only')
   throw new Error('Expected a read-only debate-review dispatch without model overrides');
 }
 const model = role === 'debate' ? debate : main;
-const live = execFileSync('opencode', ['models'], {
-  encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit']
-}).split(/\r?\n/);
+let live;
+try {
+  live = execFileSync('opencode', ['models'], {
+    encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
+    timeout: 30_000, killSignal: 'SIGKILL'
+  }).split(/\r?\n/);
+} catch (error) {
+  throw new Error('opencode models failed: ' + (error.code || error.message), { cause: error });
+}
 if (!live.includes(model)) throw new Error('Model no longer listed: ' + model);
 console.error('[debate-review]', role, model);
 const relay = join(homedir(), '.agents/skills/opencode-delegate/scripts/relay.mjs');
